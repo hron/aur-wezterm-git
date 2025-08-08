@@ -10,7 +10,7 @@ export CARGO_HOME CARGO_TARGET_DIR RUSTUP_TOOLCHAIN
 _pkgname="wezterm"
 pkgname="$_pkgname-algus-git"
 pkgdesc="A GPU-accelerated cross-platform terminal emulator and multiplexer"
-pkgver=20240203.110809.r768.g6a493f8
+pkgver=20250808.6a493f88f
 pkgrel=1
 url="https://github.com/wez/wezterm"
 license=("MIT")
@@ -52,7 +52,7 @@ _source_main() {
   _pkgsrc="$_pkgname"
   source+=("$_pkgsrc"::"git+$url.git")
   source+=("0001-Revert-Fix-crash-on-hidpi-with-wayland-6508.patch")
-  sha256sums+=('SKIP', 'SKIP')
+  sha256sums+=( 'SKIP' '1b53cfde81fb19d0928f062ff134ec1c9a2efa7a4bedc1061fd3e298f957d471')
 }
 
 _source_wezterm() {
@@ -98,13 +98,12 @@ prepare() {
   sed -i 's/"vendored-fonts", //' wezterm-gui/Cargo.toml
   cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
 
-  git apply ./0001-Revert-Fix-crash-on-hidpi-with-wayland-6508.patch
+  git apply "$srcdir/0001-Revert-Fix-crash-on-hidpi-with-wayland-6508.patch"
 }
 
 pkgver() {
   cd "$_pkgsrc"
-  git describe --long --tags --abbrev=7 --exclude='[a-zA-Z][a-zA-Z]*' \
-    | sed -E 's/([^-]*-g)/r\1/;s/-[^-]*-r/-r/;s/-/./g'
+  printf "%s.%s" "$(date +%Y%m%d)" "$(git rev-parse --short HEAD)"
 }
 
 build() {
